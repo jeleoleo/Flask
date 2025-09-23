@@ -18,8 +18,8 @@ def survey():
 
 @app.route("/result", methods=["GET"])
 def result():
-    # query string에서 답변 받기
-    answers = request.args.getlist("answer")
+    # query string에서 답변 받기: getlist 사용
+    # answers = ???
     return render_template("result.html", answers=answers)
 
 if __name__ == "__main__":
