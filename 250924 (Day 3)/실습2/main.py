@@ -90,13 +90,23 @@ def create_todo():
 # 4. 항목 수정: PUT, PATCH
 @app.route("/todos/<int:todo_id>", methods=["PUT"])
 def update_todos(todo_id):
-    db = SessionLocal()
-    if todo_id not in todos:
-        return jsonify({"error": "할 일이 없습니다"}), 404
     data = request.get_json()
-    todos[todo_id] = data["task"]
+    db = SessionLocal()
+
+    # db에서 항목 찾기
+    todo = db.query(Todo).get(todo_id)
+    if not todo: # 못찾으면 db닫고 404 반환
+        db.close()
+        return jsonify({"error": "할 일이 없습니다"}), 404
+    
+    # 데이터가 있으면 업데이트
+    todo.task = data["task"]
+    db.commit()
+
+    # 업데이트 된 정보
+    updated = {"id": todo.id, "task": todo.task}
     db.close()
-    return jsonify({todo_id: todos[todo_id]})
+    return jsonify(updated)
 
 
 # 5. 항목 삭제: DELETE
