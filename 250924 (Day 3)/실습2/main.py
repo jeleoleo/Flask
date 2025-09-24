@@ -75,22 +75,17 @@ def get_todo(todo_id):
 # 3. 항목 추가: POST
 @app.route("/todos", methods=["POST"])
 def create_todo():
+    data = request.get_json()
     db = SessionLocal()
-    data = request.get_json() # body -> json
 
-    # todos.keys() -> max([1, 2]) -> 2 + 1 -> 3
-    new_id = max(todos.keys()) + 1 if todos else 1
-    # if todos:
-    #     new_id = max(todos.keys()) + 1 
-    # else:
-    #     new_id = 1
-    todos[new_id] = data["task"]
+    # 데이터 삽입
+    new_todo = Todo(task=data["task"])
+    db.add(new_todo)
+    db.commit()
+    db.refresh(new_todo) # commit 이후로 자동 생성된 id 불러오기 위해 세팅
     db.close()
-    return jsonify({new_id: todos[new_id]}), 201
+    return jsonify({"id": new_todo.id, "task": new_todo.task}), 201
 
-    # 200 -> ok
-    # 201 -> created: 내가 뭘 만들었다. 없는데 만들었다.
-    # 204 -> no content: 뭔가 성공을 하긴 했는데 딱히 응답할거 없을때
 
 # 4. 항목 수정: PUT, PATCH
 @app.route("/todos/<int:todo_id>", methods=["PUT"])
