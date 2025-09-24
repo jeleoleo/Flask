@@ -33,6 +33,8 @@ SessionLocal = sessionmaker(bind=engine)
 Base = declarative_base()
 
 class Todo(Base):
+    __tablename__ = "todos"
+    
     id = Column(Integer, primary_key=True, index=True)
     task = Column(String, nullable=False)
 
