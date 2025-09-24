@@ -113,9 +113,16 @@ def update_todos(todo_id):
 @app.route("/todos/<int:todo_id>", methods=["DELETE"])
 def delete_todos(todo_id):
     db = SessionLocal()
-    if todo_id not in todos:
+
+    # db에서 항목 찾기
+    todo = db.query(Todo).get(todo_id)
+    if not todo: # 데이터가 없으면 바로 db close
+        db.close()
         return jsonify({"error": "할 일을 찾을 수 없습니다"}), 404
-    deleted = todos.pop(todo_id)
+    
+    # 데이터 삭제
+    db.delete(todo)
+    db.commit()
     db.close()
     return jsonify({"deleted": "삭제 완료!"})
 
