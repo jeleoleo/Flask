@@ -34,11 +34,11 @@ Base = declarative_base()
 
 class Todo(Base):
     __tablename__ = "todos"
-    
+
     id = Column(Integer, primary_key=True, index=True)
     task = Column(String, nullable=False)
 
-    def __repr__(self): 
+    def __repr__(self):
         return f"<Todo(id={self.id}, task='{self.task}')>"
 
 Base.metadata.create_all(bind=engine)
@@ -100,7 +100,7 @@ def update_todos(todo_id):
     if not todo: # 못찾으면 db닫고 404 반환
         db.close()
         return jsonify({"error": "할 일이 없습니다"}), 404
-    
+
     # 데이터가 있으면 업데이트
     todo.task = data["task"]
     db.commit()
@@ -121,7 +121,7 @@ def delete_todos(todo_id):
     if not todo: # 데이터가 없으면 바로 db close
         db.close()
         return jsonify({"error": "할 일을 찾을 수 없습니다"}), 404
-    
+
     # 데이터 삭제
     db.delete(todo)
     db.commit()
